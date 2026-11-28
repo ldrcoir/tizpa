@@ -4,7 +4,7 @@ extends Node
 const MASIR_ZAKHIRE := "user://tizpa_save.json"
 
 # نسخهٔ بازی — منو/آغاز از همین می‌خوانند (دست‌نویس ممنوع)
-const NOSKHE := "1.2"
+const NOSKHE := "1.3"
 const SAKHT := 3
 
 # ───────────────── ۵ مرحله — متنوع در فرم/زمان روز/چالش ─────────────────

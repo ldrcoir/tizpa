@@ -102,9 +102,14 @@ var ferman_chap := false
 var ferman_rast := false
 var tormoz_pa := false
 var nitro_pa := false
-var engesht_ha := {}       # شناسهٔ لمس → -۱ چپ / +۱ راست
+var gas_pa := false
+var engesht_ha := {}       # شناسهٔ لمس → -۲ چپ / +۱ راست / +۲ گاز / +۳ ترمز / +۴ نیترو
 var klid_chap := false
 var klid_rast := false
+var klid_gas := false
+var klid_tormoz := false
+var klid_nitro := false
+var ferman_narm := 0.0
 var birahne := false
 var shomar_tanasob := 0.0
 var zaman_bezarav := 0.0
@@ -146,6 +151,8 @@ var soratsanj: Control
 var khat_sorat: Control
 var shomar: Label
 var dokme_toghof: Button
+var dokme_gas: Label
+var dokme_tormoz: Label
 var posh_toghof: Control
 var panel_payan: PanelContainer
 var dokme_dobare: Button
@@ -360,6 +367,8 @@ func _saz_jahan() -> void:
 		jahan.add_child(tile)
 
 	# رد لاستیک — روی آسفالت می‌ماند
+	_saz_kuhha()
+
 	rad_ha = RadLastik.new()
 	jahan.add_child(rad_ha)
 
@@ -373,9 +382,10 @@ func _saz_jahan() -> void:
 func _saz_sakhtemanha(shab: bool) -> void:
 	var amb: Array = pazhoye.get("ambient", [1.0, 0.93, 0.83])
 	var asas := Color(amb[0], amb[1], amb[2]).clamp(Color(0.4, 0.4, 0.4), Color(1.2, 1.2, 1.2))
-	var tonha := [Color(0.60, 0.56, 0.52), Color(0.50, 0.47, 0.44), Color(0.68, 0.63, 0.57)]
+	var tonha := [Color(0.60, 0.56, 0.52), Color(0.50, 0.47, 0.44), Color(0.68, 0.63, 0.57),
+		Color(0.64, 0.52, 0.42), Color(0.55, 0.42, 0.36), Color(0.72, 0.68, 0.60), Color(0.46, 0.46, 0.50)]
 	var baft := _baft_divar(shab)
-	for k in 3:
+	for k in tonha.size():
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = baft
 		m.albedo_color = tonha[k] * asas
@@ -384,8 +394,8 @@ func _saz_sakhtemanha(shab: bool) -> void:
 		mat_sakheman.append(m)
 	if shab:
 		var roshan := _baft_panjare()
-		var tavano := [1.7, 1.1, 0.7]
-		for k in 3:
+		var tavano := [1.7, 1.1, 0.7, 1.4, 0.9, 1.2, 0.8]
+		for k in tonha.size():
 			var mp := StandardMaterial3D.new()
 			mp.albedo_texture = baft
 			mp.albedo_color = tonha[k] * asas
@@ -405,7 +415,7 @@ func _saz_sakhtemanha(shab: bool) -> void:
 		var jadval := BoxMesh.new()
 		jadval.size = Vector3(andaze.x, ertefa, andaze.y)
 		greh.mesh = jadval
-		var nomre := tas.randi_range(0, 2)
+		var nomre := tas.randi_range(0, tonha.size() - 1)
 		greh.material_override = mat_panjere[nomre] if (shab and mat_panjere.size() > 0) else mat_sakheman[nomre]
 		greh.position = _j3(ja, ertefa * 0.5)
 		greh.rotation.y = -float(b["charkh"])
@@ -672,6 +682,13 @@ func _saz_jaddeh(shab: bool) -> void:
 	var vasat := MeshInstance3D.new()
 	vasat.mesh = _navar_chape(khat_mat, 0.0, 11.0, 0.12, 170.0, 85.0)
 	jahan.add_child(vasat)
+	var pey_mat := StandardMaterial3D.new()
+	pey_mat.albedo_color = Color(0.62, 0.60, 0.57) if not shab else Color(0.22, 0.22, 0.25)
+	pey_mat.roughness = 0.95
+	for tarafe in [-1.0, 1.0]:
+		var peyvand := MeshInstance3D.new()
+		peyvand.mesh = _navar_masir(tarafe * (nesf + 30.0), 38.0, 0.32, pey_mat)
+		jahan.add_child(peyvand)
 	var jadval_mat := StandardMaterial3D.new()
 	jadval_mat.albedo_color = Color(0.58, 0.565, 0.53) if not shab else Color(0.28, 0.28, 0.30)
 	jadval_mat.roughness = 0.9
@@ -681,6 +698,7 @@ func _saz_jaddeh(shab: bool) -> void:
 		jahan.add_child(jadval)
 	_saz_cheraghha(shab, nesf)
 	_saz_derakhtan(shab, nesf)
+	_saz_tabelha(shab, nesf)
 
 func _saz_cheraghha(shab: bool, nesf: float) -> void:
 	var mil_mat := StandardMaterial3D.new()
@@ -721,13 +739,11 @@ func _saz_cheraghha(shab: bool, nesf: float) -> void:
 		s += 380.0
 
 func _saz_derakhtan(shab: bool, nesf: float) -> void:
-	if shab:
-		return
 	var tan_mat := StandardMaterial3D.new()
 	tan_mat.albedo_color = Color(0.30, 0.22, 0.14)
 	tan_mat.roughness = 1.0
 	var barg_mat := StandardMaterial3D.new()
-	barg_mat.albedo_color = Color(0.13, 0.30, 0.12)
+	barg_mat.albedo_color = Color(0.13, 0.30, 0.12) if not shab else Color(0.05, 0.12, 0.06)
 	barg_mat.roughness = 1.0
 	var taraf := -1.0
 	var s := 130.0
@@ -757,6 +773,84 @@ func _saz_derakhtan(shab: bool, nesf: float) -> void:
 			jahan.add_child(barg_greh)
 		s += 300.0
 
+## کوه‌های البرز — حلقهٔ قله‌های دور در افق
+func _saz_kuhha() -> void:
+	var tas := RandomNumberGenerator.new()
+	tas.seed = 7311
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.42, 0.46, 0.54)
+	m.roughness = 1.0
+	var barf := StandardMaterial3D.new()
+	barf.albedo_color = Color(0.85, 0.88, 0.94)
+	barf.roughness = 1.0
+	var markaz := mostatil_nagsheh.get_center()
+	var shoa := maxf(mostatil_nagsheh.size.x, mostatil_nagsheh.size.y) * 0.62
+	for k in 26:
+		var za := TAU * float(k) / 26.0 + tas.randf_range(-0.05, 0.05)
+		var ja := markaz + Vector2(cos(za), sin(za)) * (shoa + tas.randf_range(0.0, 900.0))
+		var bolandi := tas.randf_range(500.0, 1500.0)
+		var pahna := tas.randf_range(900.0, 2200.0)
+		var kuh := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 2.0
+		cm.bottom_radius = pahna
+		cm.height = bolandi
+		cm.radial_segments = 5
+		kuh.mesh = cm
+		kuh.material_override = m if bolandi < 1100.0 else barf
+		kuh.position = _j3(ja, bolandi * 0.5 - 30.0)
+		kuh.rotation.y = tas.randf_range(0.0, TAU)
+		jahan.add_child(kuh)
+
+## تابلوهای مغازه‌ها — نئون فارسی کنار مسیر
+const TABELHA := ["چلوکباب شمشیری", "پیتزا سنتی", "کافه تهران", "عطر و ادکلن", "لوازم یدکی", "میوه و سبزیجات", "آرایشگاه مردانه", "طلافروشی", "نان بربری", "فالوده شیرازی"]
+
+func _saz_tabelha(shab: bool, nesf: float) -> void:
+	var tas := RandomNumberGenerator.new()
+	tas.seed = 4413
+	var khatt: FontFile = load("res://assets/fonts/Vazirmatn-Bold.ttf")
+	var taraf := -1.0
+	var shomareh := 0
+	var s := 420.0
+	while s < tool_masir - 200.0:
+		var ja: Vector2 = _masir_ja(s)
+		var dir: Vector2 = _masir_jahat(s)
+		var perp := Vector2(-dir.y, dir.x)
+		taraf = -taraf
+		shomareh += 1
+		if shomareh % 2 == 0:
+			s += 620.0
+			continue
+		var rangneon := Color.from_hsv(tas.randf(), 0.8, 1.0)
+		var paye := ja + perp * taraf * (nesf + 52.0)
+		var ertefa := tas.randf_range(70.0, 150.0)
+		paye += dir * tas.randf_range(-120.0, 120.0)
+		var panel := MeshInstance3D.new()
+		var pm := BoxMesh.new()
+		pm.size = Vector3(150.0, 44.0, 10.0)
+		panel.mesh = pm
+		var pmat := StandardMaterial3D.new()
+		pmat.albedo_color = Color(0.06, 0.06, 0.08)
+		if shab:
+			pmat.emission_enabled = true
+			pmat.emission = rangneon
+			pmat.emission_energy_multiplier = 0.55
+		panel.material_override = pmat
+		panel.position = _j3(paye, ertefa)
+		panel.rotation.y = _charkh3(dir.angle())
+		jahan.add_child(panel)
+		var neveshteh := Label3D.new()
+		neveshteh.text = TABELHA[shomareh % TABELHA.size()]
+		neveshteh.font = khatt
+		neveshteh.font_size = 300
+		neveshteh.pixel_size = 0.28
+		neveshteh.modulate = Color(1.0, 0.95, 0.8) if not shab else rangneon
+		neveshteh.outline_size = 30
+		neveshteh.position = _j3(paye + perp * taraf * 6.0, ertefa)
+		neveshteh.rotation.y = _charkh3(dir.angle()) + (PI * 0.5 if taraf < 0.0 else -PI * 0.5)
+		jahan.add_child(neveshteh)
+		s += 620.0
+
 # ───────────────────────── ماشین‌ها ─────────────────────────
 
 func _saz_mashin() -> void:
@@ -783,8 +877,8 @@ func _saz_mashin() -> void:
 	dorbine.far = 30000.0
 	add_child(dorbine)
 	var f3 := _j3(Vector2.RIGHT.rotated(zaviye))
-	dorbine.position = _j3(ja_mashin) - f3 * 360.0 + Vector3.UP * 150.0
-	dorbine.look_at(_j3(ja_mashin) + Vector3.UP * 60.0)
+	dorbine.position = _j3(ja_mashin) - f3 * 270.0 + Vector3.UP * 108.0
+	dorbine.look_at(_j3(ja_mashin) + Vector3.UP * 30.0)
 	dorbine.make_current()
 
 ## ساخت گره کامل یک ماشین — بدنه، شیشه، چرخ، چراغ‌ها، نئون
@@ -810,9 +904,21 @@ func _greh_mashin(id: String, ba_jazab: bool, shab: bool) -> Dictionary:
 	mat_shishe.roughness = 0.06
 	mat_shishe.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var ghal := MeshInstance3D.new()
-	ghal.mesh = _badaneh_mesh(sabk, tool_f, pahna_f, bala_f, sagh_f)
-	ghal.set_surface_override_material(0, mat_badaneh)
-	ghal.set_surface_override_material(1, mat_shishe)
+	var model_obj: Mesh = load("res://assets/models/mashin_%s.obj" % sabk)
+	if model_obj != null:
+		ghal.mesh = model_obj
+		var mat_torbat := StandardMaterial3D.new()
+		mat_torbat.albedo_color = Color(0.06, 0.06, 0.07)
+		mat_torbat.roughness = 0.55
+		ghal.set_surface_override_material(0, mat_badaneh)
+		if ghal.mesh.get_surface_count() > 1:
+			ghal.set_surface_override_material(1, mat_shishe)
+		if ghal.mesh.get_surface_count() > 2:
+			ghal.set_surface_override_material(2, mat_torbat)
+	else:
+		ghal.mesh = _badaneh_mesh(sabk, tool_f, pahna_f, bala_f, sagh_f)
+		ghal.set_surface_override_material(0, mat_badaneh)
+		ghal.set_surface_override_material(1, mat_shishe)
 	badaneh_greh.add_child(ghal)
 	var mat_lastik := StandardMaterial3D.new()
 	mat_lastik.albedo_color = Color(0.07, 0.07, 0.08)
@@ -1201,35 +1307,40 @@ func _saz_hud() -> void:
 	_ja_gozar(nagsheh, 1.0, 0.0, 1.0, 0.0, -252, 158, -28, 350)
 	laye_namayesh.add_child(nagsheh)
 
-	var dokme_nitro := Button.new()
-	dokme_nitro.text = Saman.matn("nitro")
+	var dokme_nitro := Label.new()
+	dokme_nitro.text = "توربو"
 	dokme_nitro.add_theme_font_override("font", khatt)
-	dokme_nitro.add_theme_font_size_override("font_size", 44)
-	var nfs := _ghalti(Color(0.09, 0.20, 0.38, 0.78), Color(0.45, 0.72, 1.0, 0.75), 22, 2)
-	dokme_nitro.add_theme_stylebox_override("normal", nfs)
-	dokme_nitro.add_theme_stylebox_override("hover", _ghalti(Color(0.13, 0.27, 0.48, 0.85), Color(0.6, 0.82, 1.0, 0.9), 22, 2))
-	dokme_nitro.add_theme_stylebox_override("pressed", _ghalti(Color(0.06, 0.14, 0.28, 0.9), Color(0.45, 0.72, 1.0, 0.9), 22, 2))
-	dokme_nitro.add_theme_stylebox_override("disabled", nfs)
-	dokme_nitro.add_theme_color_override("font_color", Color(0.88, 0.95, 1.0))
-	dokme_nitro.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
-	dokme_nitro.button_down.connect(func(): nitro_pa = true)
-	dokme_nitro.button_up.connect(func(): nitro_pa = false)
+	dokme_nitro.add_theme_font_size_override("font_size", 40)
+	dokme_nitro.add_theme_color_override("font_color", Color(0.65, 0.85, 1.0, 0.85))
+	dokme_nitro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dokme_nitro.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	dokme_nitro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	laye_namayesh.add_child(dokme_nitro)
-	_ja_gozar(dokme_nitro, 1.0, 1.0, 1.0, 1.0, -500, -190, -260, -50)
+	_ja_gozar(dokme_nitro, 1.0, 1.0, 1.0, 1.0, -370, -480, -130, -360)
 
-	var dokme_tormoz := Button.new()
+	dokme_tormoz = Label.new()
 	dokme_tormoz.text = "ترمز"
 	dokme_tormoz.add_theme_font_override("font", khatt)
-	dokme_tormoz.add_theme_font_size_override("font_size", 38)
-	dokme_tormoz.add_theme_stylebox_override("normal", _ghalti(Color(0.34, 0.10, 0.10, 0.78), Color(0.9, 0.42, 0.35, 0.65), 22, 2))
-	dokme_tormoz.add_theme_stylebox_override("hover", _ghalti(Color(0.42, 0.14, 0.13, 0.85), Color(1.0, 0.5, 0.42, 0.8), 22, 2))
-	dokme_tormoz.add_theme_stylebox_override("pressed", _ghalti(Color(0.24, 0.07, 0.07, 0.9), Color(0.9, 0.42, 0.35, 0.9), 22, 2))
-	dokme_tormoz.add_theme_stylebox_override("disabled", _ghalti(Color(0.34, 0.10, 0.10, 0.78), Color(0.9, 0.42, 0.35, 0.65), 22, 2))
-	dokme_tormoz.add_theme_color_override("font_color", Color(1.0, 0.92, 0.88))
-	dokme_tormoz.button_down.connect(func(): tormoz_pa = true)
-	dokme_tormoz.button_up.connect(func(): tormoz_pa = false)
+	dokme_tormoz.add_theme_font_size_override("font_size", 40)
+	dokme_tormoz.add_theme_color_override("font_color", Color(1.0, 0.80, 0.74, 0.88))
+	dokme_tormoz.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dokme_tormoz.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	dokme_tormoz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dokme_tormoz.add_theme_stylebox_override("normal", _ghalti(Color(0.30, 0.09, 0.09, 0.55), Color(0.9, 0.42, 0.35, 0.55), 20, 2))
 	laye_namayesh.add_child(dokme_tormoz)
-	_ja_gozar(dokme_tormoz, 0.0, 1.0, 0.0, 1.0, 260, -190, 500, -50)
+	_ja_gozar(dokme_tormoz, 1.0, 1.0, 1.0, 1.0, -660, -310, -400, -130)
+
+	dokme_gas = Label.new()
+	dokme_gas.text = "گاز"
+	dokme_gas.add_theme_font_override("font", khatt)
+	dokme_gas.add_theme_font_size_override("font_size", 54)
+	dokme_gas.add_theme_color_override("font_color", Color(0.75, 1.0, 0.78, 0.92))
+	dokme_gas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dokme_gas.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	dokme_gas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dokme_gas.add_theme_stylebox_override("normal", _ghalti(Color(0.08, 0.28, 0.12, 0.55), Color(0.4, 0.95, 0.5, 0.6), 20, 2))
+	laye_namayesh.add_child(dokme_gas)
+	_ja_gozar(dokme_gas, 1.0, 1.0, 1.0, 1.0, -360, -310, -110, -90)
 
 	nitro_navar = ProgressBar.new()
 	nitro_navar.min_value = 0
@@ -1387,7 +1498,17 @@ func _dokme_araeste(b: Button, asli := true) -> void:
 
 func _konar_e(pos: Vector2) -> int:
 	var andaze := get_viewport().get_visible_rect().size
-	return -1 if pos.x < andaze.x * 0.5 else 1
+	var x_n := pos.x / andaze.x
+	var y_n := pos.y / andaze.y
+	if x_n < 0.30:
+		return -1
+	if x_n < 0.60:
+		return 1
+	if x_n > 0.88 and y_n < 0.52:
+		return 4
+	if y_n > 0.56:
+		return 2
+	return 3
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
@@ -1406,36 +1527,48 @@ func _unhandled_input(e: InputEvent) -> void:
 				engesht_ha[2001] = _konar_e(e.position)
 			elif not e.pressed:
 				engesht_ha.erase(2001)
-	if e is InputEventKey and e.pressed:
+	elif e is InputEventKey and e.pressed:
 		if e.keycode == KEY_LEFT or e.keycode == KEY_A:
 			klid_chap = true
 		elif e.keycode == KEY_RIGHT or e.keycode == KEY_D:
 			klid_rast = true
 		elif e.keycode == KEY_DOWN or e.keycode == KEY_S:
-			tormoz_pa = true
-		elif e.keycode == KEY_SPACE or e.keycode == KEY_X or e.keycode == KEY_UP:
-			nitro_pa = true
-	if e is InputEventKey and not e.pressed:
+			klid_tormoz = true
+		elif e.keycode == KEY_UP or e.keycode == KEY_W:
+			klid_gas = true
+		elif e.keycode == KEY_SPACE or e.keycode == KEY_X:
+			klid_nitro = true
+	elif e is InputEventKey and not e.pressed:
 		if e.keycode == KEY_LEFT or e.keycode == KEY_A:
 			klid_chap = false
 		elif e.keycode == KEY_RIGHT or e.keycode == KEY_D:
 			klid_rast = false
 		elif e.keycode == KEY_DOWN or e.keycode == KEY_S:
-			tormoz_pa = false
-		elif e.keycode == KEY_SPACE or e.keycode == KEY_X or e.keycode == KEY_UP:
-			nitro_pa = false
+			klid_tormoz = false
+		elif e.keycode == KEY_UP or e.keycode == KEY_W:
+			klid_gas = false
+		elif e.keycode == KEY_SPACE or e.keycode == KEY_X:
+			klid_nitro = false
 
 ## مشتق نهایی فرمان — هر فریم پیش از فیزیک
 func _ferman_yakja() -> void:
 	var ch := klid_chap
 	var ra := klid_rast
-	for v in engesht_ha.values():
-		if int(v) < 0:
-			ch = true
-		else:
-			ra = true
+	var g := klid_gas
+	var tz := klid_tormoz
+	var nt := klid_nitro
+	for vv in engesht_ha.values():
+		match int(vv):
+			-1: ch = true
+			1: ra = true
+			2: g = true
+			3: tz = true
+			4: nt = true
 	ferman_chap = ch
 	ferman_rast = ra
+	gas_pa = g
+	tormoz_pa = tz
+	nitro_pa = nt
 	if eshare_chap != null:
 		eshare_chap.miqdar = lerpf(eshare_chap.miqdar, 1.0 if ferman_chap else 0.0, 0.25)
 		eshare_chap.queue_redraw()
@@ -1638,10 +1771,12 @@ func _roz_sani_bazigar(delta: float) -> void:
 		ferman -= 1.0
 	if ferman_rast:
 		ferman += 1.0
+	var nerkh_gozar := 3.4 if ferman != 0.0 else 5.2
+	ferman_narm = move_toward(ferman_narm, ferman, nerkh_gozar * delta)
 	var sn := clampf(vf / bishtarin_sorat, -1.0, 1.0)
 
-	var mayel_derift := (tormoz_pa and absf(vf) > 250.0 and absf(ferman) > 0.2) \
-		or (absf(ferman) > 0.85 and absf(vf) > 0.78 * bishtarin_sorat)
+	var mayel_derift := (tormoz_pa and absf(vf) > 250.0 and absf(ferman_narm) > 0.2) \
+		or (absf(ferman_narm) > 0.85 and absf(vf) > 0.78 * bishtarin_sorat)
 	if mayel_derift != derift:
 		derift = mayel_derift
 		if derift:
@@ -1662,9 +1797,11 @@ func _roz_sani_bazigar(delta: float) -> void:
 	var hadaf := bishtarin_sorat * (TAVAN_NITRO if nitro_baz else 1.0)
 	if tormoz_pa and not derift:
 		vf = move_toward(vf, 0.0, TORMOZ * delta)
-	else:
+	elif gas_pa:
 		var shetab := SHETAB * (2.2 if nitro_baz else 1.0)
 		vf = move_toward(vf, hadaf, shetab * delta)
+	else:
+		vf = move_toward(vf, 0.0, 110.0 * delta)
 
 	var nr := _nazdiktarin(ja_mashin)
 	birahne = nr["dist"] > pahna_rah * 0.5 - 6.0
@@ -1673,8 +1810,11 @@ func _roz_sani_bazigar(delta: float) -> void:
 		vf *= exp(-1.9 * delta)
 		larzesh = maxf(larzesh, 1.6)
 
-	var charkhesh := NERKH_CHARKHESH * sn * (1.35 if derift else 1.0)
-	zaviye += ferman * charkhesh * delta
+	var ghodrat := clampf(absf(vf) / 85.0, 0.0, 1.0) \
+		* lerpf(1.0, 0.30, clampf(absf(vf) / bishtarin_sorat, 0.0, 1.0))
+	var charkhesh := NERKH_CHARKHESH * ghodrat * (1.35 if derift else 1.0)
+	if absf(vf) > 1.0:
+		zaviye += ferman_narm * charkhesh * delta * signf(vf)
 
 	var chasb := CHASB_DERIFT if derift else chasb_asli
 	janbi *= exp(-chasb * delta)
@@ -1936,8 +2076,8 @@ func _dorbin_bezan(delta: float, sinemayi: bool) -> void:
 	var jolo := Vector2.RIGHT.rotated(zaviye)
 	var jolo3 := _j3(jolo)
 	var nerkh := clampf(sorat.length() / bishtarin_sorat, 0.0, 1.35)
-	var fasele := 360.0 + 200.0 * nerkh
-	var bolandi := 150.0 + 46.0 * nerkh
+	var fasele := 265.0 + 75.0 * nerkh
+	var bolandi := 105.0 + 26.0 * nerkh
 	var hadafe_fov := 72.0 + 8.0 * clampf(nerkh, 0.0, 1.0)
 	if nitro_baz:
 		hadafe_fov += 9.0
@@ -1958,7 +2098,7 @@ func _dorbin_bezan(delta: float, sinemayi: bool) -> void:
 	dorbine.position = dorbine.position.lerp(hadaf, minf(1.0, delta * 4.6))
 	if dorbine.position.distance_to(hadaf) > 620.0:
 		dorbine.position = hadaf
-	var negah := _j3(ja_mashin) + jolo3 * (240.0 + 190.0 * nerkh) + Vector3.UP * 36.0
+	var negah := _j3(ja_mashin) + jolo3 * (70.0 + 120.0 * nerkh) + Vector3.UP * 30.0
 	if dorbine.position.distance_to(negah) > 0.01:
 		dorbine.look_at(negah)
 	dorbine.fov = lerpf(dorbine.fov, hadafe_fov, minf(1.0, delta * 3.2))
@@ -2122,12 +2262,13 @@ func _run_autotest(delta: float) -> void:
 			if _timer_khodkar > 0.6:
 				_marhale_khodkar = 1
 				_zaviye_aval = zaviye
-				_pish_at(get_viewport().get_visible_rect().size * Vector2(0.85, 0.72))
+				_pish_at(get_viewport().get_visible_rect().size * Vector2(0.80, 0.85))
+				_pish_at(get_viewport().get_visible_rect().size * Vector2(0.45, 0.72))
 		1:
 			if _timer_khodkar > 0.75:
 				_marhale_khodkar = 2
-				_rah_at(get_viewport().get_visible_rect().size * Vector2(0.85, 0.72))
-				_pish_at(get_viewport().get_visible_rect().size * Vector2(0.15, 0.72))
+				_rah_at(get_viewport().get_visible_rect().size * Vector2(0.45, 0.72))
+				_pish_at(get_viewport().get_visible_rect().size * Vector2(0.12, 0.72))
 				var gardesh := absf(angle_difference(_zaviye_aval, zaviye))
 				print("[tizpa][autotest] STEER-RIGHT ", "OK" if gardesh > 0.08 else "FAIL turned=" + str(gardesh))
 				var rs := s_ro_masir + 60.0
@@ -2140,12 +2281,12 @@ func _run_autotest(delta: float) -> void:
 		2:
 			if _timer_khodkar > 0.9:
 				_marhale_khodkar = 3
-				_rah_at(get_viewport().get_visible_rect().size * Vector2(0.15, 0.72))
-				_pish_at(Vector2(get_viewport().get_visible_rect().size.x - 380.0, get_viewport().get_visible_rect().size.y - 120.0))
+				_rah_at(get_viewport().get_visible_rect().size * Vector2(0.12, 0.72))
+				_pish_at(Vector2(get_viewport().get_visible_rect().size.x * 0.95, get_viewport().get_visible_rect().size.y * 0.40))
 		3:
 			if _timer_khodkar > 1.9:
 				_marhale_khodkar = 4
-				_rah_at(Vector2(get_viewport().get_visible_rect().size.x - 380.0, get_viewport().get_visible_rect().size.y - 120.0))
+				_rah_at(Vector2(get_viewport().get_visible_rect().size.x * 0.95, get_viewport().get_visible_rect().size.y * 0.40))
 				print("[tizpa][autotest] NITRO ", "OK" if anbar_nitro < 0.98 else "FAIL")
 				if anbar_nitro >= 0.98:
 					get_tree().quit(1)
@@ -2157,16 +2298,16 @@ func _run_autotest(delta: float) -> void:
 				zaviye = _masir_jahat(rs2).angle()
 				sorat = _masir_jahat(rs2) * bishtarin_sorat * 0.95
 				s_ro_masir = rs2
-				_pish_at(Vector2(380.0, get_viewport().get_visible_rect().size.y - 120.0))
-				_pish_at(get_viewport().get_visible_rect().size * Vector2(0.85, 0.72))
+				_pish_at(Vector2(get_viewport().get_visible_rect().size.x * 0.70, get_viewport().get_visible_rect().size.y * 0.45))
+				_pish_at(get_viewport().get_visible_rect().size * Vector2(0.45, 0.72))
 				_derift_did = false
 		7:
 			if derift:
 				_derift_did = true
 			if _timer_khodkar > 3.4:
 				_marhale_khodkar = 8
-				_rah_at(Vector2(380.0, get_viewport().get_visible_rect().size.y - 120.0))
-				_rah_at(get_viewport().get_visible_rect().size * Vector2(0.85, 0.72))
+				_rah_at(Vector2(get_viewport().get_visible_rect().size.x * 0.70, get_viewport().get_visible_rect().size.y * 0.45))
+				_rah_at(get_viewport().get_visible_rect().size * Vector2(0.45, 0.72))
 				print("[tizpa][autotest] DRIFT ", "OK" if _derift_did else "FAIL")
 		8:
 			if _timer_khodkar > 6.0:
@@ -2224,6 +2365,7 @@ func _khodkar_kamel() -> void:
 		var ekhtelaf := angle_difference(zaviye, bayad)
 		klid_chap = ekhtelaf < -0.03
 		klid_rast = ekhtelaf > 0.03
+		klid_gas = true
 	klid_chap = false
 	klid_rast = false
 	await get_tree().create_timer(1.6).timeout
@@ -2270,15 +2412,17 @@ func _ejra_pleitest() -> void:
 		var ekhtelaf := angle_difference(zaviye, bayad)
 		klid_chap = ekhtelaf < -0.03
 		klid_rast = ekhtelaf > 0.03
+		klid_gas = true
 		var d2 := _masir_jahat(s_ro_masir + 700.0)
 		var pich := absf(d.angle_to(d2))
-		nitro_pa = pich < 0.06 and anbar_nitro > 0.5
-		tormoz_pa = pich > 0.5 and sorat.length() > bishtarin_sorat * 0.75
+		klid_nitro = pich < 0.06 and anbar_nitro > 0.5
+		klid_tormoz = pich > 0.5 and sorat.length() > bishtarin_sorat * 0.75
 		bala_tarin = maxf(bala_tarin, sorat.length())
 		for k in barname:
 			if el > float(k) and not aks_ha.has(k):
 				aks_ha[k] = true
 				_zakhire_aks(barname[k])
+	klid_gas = false
 	_zakhire_aks("pt_8_payan.png")
 	var nr: Dictionary = _nazdiktarin(ja_mashin)
 	print("[tizpa][pleitest] DONE zaman=", (Time.get_ticks_msec() - t0) / 1000.0, " bala_tarin=", int(bala_tarin), " spd=", int(sorat.length()), " dor=", dor, " birahne=", nr["dist"] < pahna_rah * 0.5)

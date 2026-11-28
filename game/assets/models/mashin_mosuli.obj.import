@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c4tigryrj2ixo"
+path="res://.godot/imported/mashin_mosuli.obj-aaed5a7c6080d3ee91d6b6cc2a2f778a.mesh"
+
+[deps]
+
+files=["res://.godot/imported/mashin_mosuli.obj-aaed5a7c6080d3ee91d6b6cc2a2f778a.mesh"]
+
+source_file="res://assets/models/mashin_mosuli.obj"
+dest_files=["res://.godot/imported/mashin_mosuli.obj-aaed5a7c6080d3ee91d6b6cc2a2f778a.mesh", "res://.godot/imported/mashin_mosuli.obj-aaed5a7c6080d3ee91d6b6cc2a2f778a.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false
