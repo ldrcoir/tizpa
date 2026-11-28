@@ -1,0 +1,15 @@
+newmtl badaneh
+Kd 0.800 0.200 0.200
+Ks 0.4 0.4 0.4
+Ns 60
+illum 2
+newmtl shisheh
+Kd 0.050 0.070 0.100
+Ks 0.8 0.8 0.8
+Ns 200
+illum 2
+newmtl torbat
+Kd 0.060 0.060 0.070
+Ks 0.1 0.1 0.1
+Ns 10
+illum 2
